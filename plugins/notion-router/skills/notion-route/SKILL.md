@@ -6,10 +6,9 @@ description: 'Use BEFORE any Notion read or write (search, fetch, create or upda
 # Notion workspace routing
 
 The user has (or wants) several Notion workspaces connected, one MCP server per
-workspace. Each server exposes the same tool names under its own prefix, for
-example `mcp__notion-work__notion-search` and `mcp__notion-personal__notion-search`.
-Your job is to send every Notion action to the right workspace, and never to mix
-them up.
+workspace. Each server exposes its tools under its own prefix, for example
+`mcp__notion-1__notion-search` and `mcp__notion-2__notion-search`. Your job is
+to send every Notion action to the right workspace, and never to mix them up.
 
 ## 1. Load the routing config
 
@@ -57,7 +56,9 @@ examples.
 
 Apply these in order, and stop at the first match:
 
-1. **Named explicitly**: the request mentions a `label` or one of its `aliases`.
+1. **Named explicitly**: the request uses a `label` or one of its `aliases`
+   to name a workspace ("공부방에 정리해줘"). A word that only happens to
+   match an alias, without pointing at a workspace, does not count.
 2. **Link or ID**: the request contains a Notion URL or page ID. Fetch it with
    each live server until one succeeds; that server owns it.
 3. **Topic match**: the request matches a workspace's `use_for` topics.
@@ -70,12 +71,12 @@ Apply these in order, and stop at the first match:
 
 ## 4. Act
 
-- **Reads**: label every result with its workspace, e.g. `[회사] 주간 회의록`.
+- **Reads**: label every result with its workspace, e.g. `[<label>] 주간 회의록`.
 - **Writes** (create, update, move, delete, comment): before the call, say in
   one line which workspace you are writing to. Write to exactly one workspace.
 - **Never copy content from one workspace into another** unless the user asked
-  for exactly that in this conversation. Workspaces are often split on purpose,
-  such as company and personal.
+  for exactly that in this conversation. Workspaces are usually split on
+  purpose: who the content belongs to, who can see it, which client it is for.
 - Follow-up requests about a page you already touched stay in that page's
   workspace.
 
