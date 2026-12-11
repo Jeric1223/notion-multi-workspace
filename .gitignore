@@ -7,3 +7,5 @@
 workspaces.json
 !examples/workspaces.example.json
 .env
+# local design docs
+docs/specs/
