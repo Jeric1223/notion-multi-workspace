@@ -72,15 +72,15 @@ claude plugin install notion-router@notion-multi-workspace
 
 ## 알려진 제약
 
-- **OAuth 세션 재사용**: 같은 Notion URL로 서버를 두 개 붙이면, 브라우저에 남은 세션 때문에 둘 다 같은 워크스페이스로 연결될 수 있어. 셋업의 확인 단계에서 잡아내고, 계속 안 되면 [토큰 인증](plugins/notion-router/skills/notion-setup/references/token-auth.md)으로 바꾸도록 안내해.
-- **회사 정책**: 워크스페이스 관리자가 외부 AI 연동을 막아뒀으면 인증 단계에서 실패해. 관리자 승인이 필요해.
+- **OAuth 세션 재사용**: 같은 Notion URL로 서버를 두 개 붙이면, 브라우저에 남은 세션 때문에 둘 다 같은 워크스페이스로 연결될 수 있어. 셋업의 확인 단계에서 잡아내고, 계속 안 되면 [토큰 인증](plugins/notion-router/skills/notion-setup/references/token-auth.md)으로 바꾸도록 안내해. 호스팅 서버용 MCP 토큰은 Business/Enterprise 플랜의 워크스페이스 owner만 만들 수 있고, 그 외에는 로컬 서버와 integration token을 써야 해.
+- **조직 정책**: 워크스페이스 관리자가 외부 AI 연동을 막아뒀으면 인증 단계에서 실패해. 관리자 승인이 필요해.
 - **토큰은 채팅에 붙여넣지 마.** 토큰 방식을 쓸 때는 셸 프로필 환경변수에만 넣어.
 
 ## 삭제
 
 ```bash
 claude plugin uninstall notion-router
-claude mcp remove notion-work --scope user      # 워크스페이스마다
+claude mcp remove notion-1 --scope user         # 워크스페이스 서버마다
 rm -rf ~/.config/notion-router
 ```
 
