@@ -1,0 +1,14 @@
+{
+  "name": "notion-multi-workspace",
+  "description": "Use several Notion workspaces side by side in Claude Code",
+  "owner": {
+    "name": "Jaehyun Kim"
+  },
+  "plugins": [
+    {
+      "name": "notion-router",
+      "source": "./plugins/notion-router",
+      "description": "Connect one Notion MCP server per workspace and route every Notion request to the right one"
+    }
+  ]
+}

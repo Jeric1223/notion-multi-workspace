@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "default": "work",
+  "ambiguous": "search_all",
+  "workspaces": [
+    {
+      "id": "work",
+      "server": "notion-work",
+      "label": "회사",
+      "aliases": ["회사", "업무", "work", "company"],
+      "use_for": ["회의록", "업무 일지", "프로젝트 문서", "배포 공지", "고객사"]
+    },
+    {
+      "id": "personal",
+      "server": "notion-personal",
+      "label": "개인",
+      "aliases": ["개인", "내 노션", "personal"],
+      "use_for": ["공부 정리", "사이드 프로젝트", "여행", "운동", "독서"]
+    }
+  ]
+}

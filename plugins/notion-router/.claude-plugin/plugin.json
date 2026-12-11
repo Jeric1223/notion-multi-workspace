@@ -1,0 +1,11 @@
+{
+  "name": "notion-router",
+  "displayName": "Notion Router",
+  "version": "0.1.0",
+  "description": "Connect one Notion MCP server per workspace and route every Notion request to the right one",
+  "author": {
+    "name": "Jaehyun Kim"
+  },
+  "license": "MIT",
+  "keywords": ["notion", "mcp", "workspace", "router"]
+}

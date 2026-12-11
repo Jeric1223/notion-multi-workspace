@@ -1,0 +1,9 @@
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json
+# never commit a real routing config or tokens
+workspaces.json
+!examples/workspaces.example.json
+.env
