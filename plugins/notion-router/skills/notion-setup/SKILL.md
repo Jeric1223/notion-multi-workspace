@@ -96,46 +96,65 @@ browser, then remove that server (`claude mcp remove <server> --scope user`),
 add it again, restart and sign in. If it keeps happening, follow
 `references/token-auth.md`.
 
-## 6. Write the config
+## 6. Build the entries
 
-```bash
-mkdir -p ~/.config/notion-router
-```
+For each new server, without asking:
 
-Write `~/.config/notion-router/workspaces.json` in this shape, one entry per
-workspace:
+| Field | Value |
+|---|---|
+| `id` | the workspace name as lowercase ASCII and hyphens; the server name if nothing is left |
+| `server` | the server name |
+| `label` | the workspace name from `notion-get-self` |
+| `aliases` | the label plus short forms people would say (drop "'s Notion", "workspace") |
+| `use_for` | up to 5 topics, below |
+
+For `use_for`, search the pages the user created:
+`notion-search` with `{"query": "", "filters": {"created_by_user_ids": ["me"]}, "page_size": 20}`.
+Name the themes those titles share ("Redis 정리", "Kafka 실습" → "백엔드 공부"),
+not the titles themselves. Leave it empty if nothing comes back.
+
+Entries that already exist keep their values; only new ones are added. A new
+config starts with `"default": null` and `"ambiguous": "search_all"`.
+
+## 7. Save and summarize
+
+Create `~/.config/notion-router` if needed and write the config:
 
 ```json
 {
   "version": 1,
-  "default": "work",
+  "default": null,
   "ambiguous": "search_all",
   "workspaces": [
     {
-      "id": "work",
-      "server": "notion-work",
-      "label": "회사",
-      "aliases": ["회사", "업무", "work"],
-      "use_for": ["회의록", "업무 일지", "프로젝트 문서"]
+      "id": "study-room",
+      "server": "notion-1",
+      "label": "공부방",
+      "aliases": ["공부방"],
+      "use_for": ["백엔드 공부", "독서 노트", "알고리즘"]
     }
   ]
 }
 ```
 
-Show the final file to the user.
+Show one table (label, server, topics) and end with: "부르는 이름이나 주제를
+바꾸고 싶으면 말씀만 하세요." Nothing else is needed from the user.
 
-## Changes after setup
+## Changes later
 
-- **Add**: steps 1 to 5 for the new workspace only, then append it to the config.
-- **Remove**: `claude mcp remove notion-<slug> --scope user`, then delete its
-  entry from the config. Confirm with the user first.
-- **Rename or retopic**: edit `label`, `aliases`, `use_for` in the config. The
-  server name can stay.
+- **Add**: steps 1 to 7 for the new servers only (one restart).
+- **Remove**: confirm with the user, then `claude mcp remove <server> --scope user`
+  and delete its entry. If it was the `default`, set `default` to `null`.
+- **Rename or retopic**: edit `label`, `aliases`, `use_for`. The server name
+  stays.
+- **Default or ambiguous behavior**: edit `default` (an `id` or `null`) and
+  `ambiguous` (`search_all` or `ask`).
 
 ## Rules
 
-- Never ask the user to paste a token or password into the chat. Tokens go into
-  their own shell profile or password manager (see `references/token-auth.md`).
-- Never delete a server or config entry the user did not ask to remove.
-- This setup works in Claude Code. In claude.ai on the web, a second Notion
-  connector cannot be added; say so if the user asks about the web.
+- Never ask for a token or password in the chat. Tokens go in the user's
+  shell profile or password manager (`references/token-auth.md`).
+- Never remove or overwrite a server or config entry the user did not ask
+  to change.
+- This works in Claude Code only. In claude.ai on the web a second Notion
+  connector cannot be added; say so if asked.
