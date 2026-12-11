@@ -1,60 +1,87 @@
 ---
 name: notion-setup
-description: 'Set up or change multiple Notion workspace connections in Claude Code: add one Notion MCP server per workspace, verify each one, and write the routing config. Use when the user runs /notion-router:notion-setup, asks to add, remove or rename a Notion workspace, or when notion-route finds no config.'
+description: 'Set up, extend or change Notion workspace connections in Claude Code: add one Notion MCP server per workspace, sign each one in, and write the routing config automatically. Use when the user runs /notion-router:notion-setup, asks to connect a Notion workspace or another one, says "노션 연결 계속" after a restart, asks to remove or rename a workspace, or when notion-route finds no config or a configured server that is not signed in.'
 ---
 
 # Notion multi-workspace setup
 
-Goal: one Notion MCP server per workspace, each authenticated to a different
-workspace, plus `~/.config/notion-router/workspaces.json` that maps them.
-Run every shell command yourself. Ask the user only for what you cannot know.
+Goal: one Notion MCP server per workspace, each signed in to a different
+workspace, and `~/.config/notion-router/workspaces.json` that maps them.
+The user should only answer one question, restart once, and approve each
+workspace in the browser. Run every command yourself, and take everything
+else from what the servers return.
 
-## 0. Look at what already exists
+## 0. Look at what exists
 
 ```bash
 claude mcp list
-cat ~/.config/notion-router/workspaces.json 2>/dev/null
 ```
 
-- An existing server pointing at `https://mcp.notion.com/mcp` (often named
-  `notion`) is already connected to one workspace. Offer to keep it as one of
-  the workspaces instead of adding a duplicate.
-- An existing config means this is a change (add, remove, rename), not a first
-  setup. Skip to the matching step.
+Read `~/.config/notion-router/workspaces.json` with the Read tool (it may not
+exist yet).
 
-## 1. Ask about the workspaces (one round)
+- **User-added servers** pointing at `https://mcp.notion.com/mcp`, whatever
+  their name, and any server the config lists (it may be a local token
+  server), are workspaces already, signed in or not. Keep them.
+- **A `claude.ai Notion` connector**: Claude Code hides it as a duplicate as
+  soon as a user-added server uses the same URL. Say in one line that its
+  workspace gets its own server too, and that claude.ai on the web is not
+  affected. Never put `claude_ai_Notion` in the config.
+- **A config entry whose server is missing** from the list: offer to add it
+  back before anything else, under the same `server` name the config uses
+  (the `notion-<n>` rule in step 2 is only for new workspaces).
+- **Servers exist but some are not signed in or not in the config**: go to
+  step 4. This is how setup resumes after the restart.
 
-Ask, with AskUserQuestion if available:
+## 1. Ask one question
 
-- How many workspaces, and a short label for each ("회사", "개인").
-- What each one is for (a few topics: meeting notes, study notes, side projects).
-- Which one to use when a request matches none (or none).
+"How many Notion workspaces do you use in total?" Use AskUserQuestion if
+available and show the workspaces already connected. The difference is how
+many servers to add. Do not ask for names, purposes or a default: step 6
+takes them from the workspaces themselves.
 
-Derive a slug from each label for the server name: `notion-<slug>`, lowercase
-ASCII and hyphens (회사 → `notion-work`, 개인 → `notion-personal`). Tell the
-user the names you picked.
-
-## 2. Add one server per workspace
+## 2. Add every missing server at once
 
 ```bash
-claude mcp add --transport http --scope user notion-<slug> https://mcp.notion.com/mcp
+claude mcp add --transport http --scope user notion-<n> https://mcp.notion.com/mcp
 ```
 
-If a name is taken, pick another slug rather than overwriting.
+`<n>` is the next unused number (`notion-1`, `notion-2`, ...). Never
+overwrite an existing server. The name is internal; the user sees the label.
+It is a number because the workspace name is only known after sign-in, and
+renaming a server later means signing in again.
 
-## 3. Have the user authenticate each one
+## 3. Restart once
 
-New servers load at session start, so tell the user, in this order:
+New servers load only when a session starts. Add all of them first, then
+tell the user, in one short block:
 
-1. Restart Claude Code (`/exit`, then `claude`, then `/notion-router:notion-setup`
-   again; setup picks up from step 4 because the servers exist).
-2. Run `/mcp`, choose `notion-<slug>`, Authenticate.
-3. On Notion's consent screen, **pick the matching workspace** in the workspace
-   selector before approving. This is the step that decides which workspace the
-   server talks to.
-4. Repeat for the next server.
+1. `/exit`, then start `claude` again.
+2. Say "노션 연결 계속" (or run `/notion-router:notion-setup`).
 
-## 4. Verify every mapping
+Stop here until they come back.
+
+## 4. Sign in each server
+
+Only servers that expose `mcp__<server>__authenticate` (and
+`complete_authentication`) need this. A server with its real tools is
+already signed in: skip it. One server at a time:
+
+1. Call `authenticate` and give the user the link.
+2. Tell them: on Notion's consent screen, choose the workspace this
+   connection is for in the workspace selector, then approve. If that
+   workspace belongs to another Notion account (for example a work email),
+   sign in to that account in the browser first: the selector lists only
+   the signed-in account's workspaces. Name the workspaces already connected
+   so they don't pick one twice.
+3. When they say it's done, go on. If the browser could not open the
+   callback page, ask for the full `http://localhost:.../callback?...` URL
+   from the address bar and pass it to `complete_authentication`.
+
+If a server has neither its real tools nor `authenticate`, have them run
+`/mcp` and pick that server to authenticate.
+
+## 5. Verify every mapping
 
 For each server, call a cheap identifying tool (`mcp__notion-<slug>__notion-get-self`
 if present, otherwise `notion-search` with a short query) and show the user the
@@ -66,7 +93,7 @@ Have the user remove and re-add that server, and authenticate it again in a
 browser where they switch workspaces first. If it still sticks, switch that
 workspace to token authentication: follow `references/token-auth.md`.
 
-## 5. Write the config
+## 6. Write the config
 
 ```bash
 mkdir -p ~/.config/notion-router
