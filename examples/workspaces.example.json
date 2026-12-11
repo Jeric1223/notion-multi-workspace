@@ -1,21 +1,28 @@
 {
   "version": 1,
-  "default": "work",
+  "default": null,
   "ambiguous": "search_all",
   "workspaces": [
     {
-      "id": "work",
-      "server": "notion-work",
-      "label": "회사",
-      "aliases": ["회사", "업무", "work", "company"],
-      "use_for": ["회의록", "업무 일지", "프로젝트 문서", "배포 공지", "고객사"]
-    },
-    {
       "id": "personal",
-      "server": "notion-personal",
+      "server": "notion-1",
       "label": "개인",
       "aliases": ["개인", "내 노션", "personal"],
-      "use_for": ["공부 정리", "사이드 프로젝트", "여행", "운동", "독서"]
+      "use_for": ["일기", "가계부", "여행 계획", "독서 노트"]
+    },
+    {
+      "id": "study-group",
+      "server": "notion-2",
+      "label": "스터디 모임",
+      "aliases": ["스터디", "스터디 모임"],
+      "use_for": ["알고리즘 풀이", "발표 자료", "모임 일정"]
+    },
+    {
+      "id": "client-a",
+      "server": "notion-3",
+      "label": "클라이언트 A",
+      "aliases": ["클라이언트 A", "A사"],
+      "use_for": ["요구사항", "회의록", "납품 일정"]
     }
   ]
 }
