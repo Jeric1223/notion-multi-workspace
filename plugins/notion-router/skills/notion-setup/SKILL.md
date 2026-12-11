@@ -81,17 +81,20 @@ already signed in: skip it. One server at a time:
 If a server has neither its real tools nor `authenticate`, have them run
 `/mcp` and pick that server to authenticate.
 
-## 5. Verify every mapping
+## 5. Verify
 
-For each server, call a cheap identifying tool (`mcp__notion-<slug>__notion-get-self`
-if present, otherwise `notion-search` with a short query) and show the user the
-workspace or account it returned. Ask them to confirm each one is the workspace
-they meant.
+Call `notion-get-self` on every server. It returns the workspace id and
+name, and the user. A server without `notion-get-self` (a local token
+server) is checked as `references/token-auth.md` describes, and keeps the
+label it has in the config.
 
-**If two servers return the same workspace**, the OAuth session was reused.
-Have the user remove and re-add that server, and authenticate it again in a
-browser where they switch workspaces first. If it still sticks, switch that
-workspace to token authentication: follow `references/token-auth.md`.
+If two servers return the same workspace id, the browser reused the earlier
+sign-in. Do not save the duplicate. Redo the server added in this run, never
+one already in the config; if both are new, ask which workspace each was
+meant for. Have the user switch to the right workspace or account in the
+browser, then remove that server (`claude mcp remove <server> --scope user`),
+add it again, restart and sign in. If it keeps happening, follow
+`references/token-auth.md`.
 
 ## 6. Write the config
 
